@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>skwax community | {{ player.nickname }}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #10151e; color: #eef2f7; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 40px auto; }
+        h1 { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 5px; }
+        .team-tag { color: #2d68c4; font-weight: 700; text-transform: uppercase; font-size: 14px; margin-bottom: 25px; letter-spacing: 0.5px; }
+        
+        .awards-section { margin-bottom: 25px; }
+        .award-badge { background: #161f2c; border: 1px solid #212c3d; padding: 12px 15px; border-radius: 6px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+        .badge-mvp { border-left: 4px solid #ff9e1b; }
+        .badge-evp { border-left: 4px solid #2d68c4; }
+        .badge-icon { font-size: 18px; }
+        .badge-title { color: #fff; }
+        .badge-tour { color: #8492a6; font-size: 13px; font-style: italic; }
+
+        .stat-box { background: #161f2c; padding: 25px; border-radius: 6px; border: 1px solid #212c3d; box-shadow: 0 4px 12px rgba(0,0,0,0.2); margin-bottom: 25px; }
+        .stat-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #1d293b; font-size: 15px; }
+        .stat-item:last-child { border-bottom: none; }
+        .stat-item span:first-child { color: #8492a6; font-weight: 500; }
+        .stat-item span:last-child { color: #fff; font-weight: 700; }
+        .kd-highlight { font-size: 18px; color: #ff9e1b !important; }
+
+        .back-link { display: inline-block; margin-top: 20px; color: #8492a6; text-decoration: none; font-size: 13px; font-weight: bold; text-transform: uppercase; }
+        .back-link:hover { color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ player.nickname }}</h1>
+        <div class="team-tag">Команда: {{ player.team_name if player.team_name else 'Без сборной (Свободный агент)' }}</div>
+
+        <!-- РАЗДЕЛ ЛИЧНЫХ НАГРАД ЗА СЕЗОНЫ -->
+        {% if mvp_awards or evp_awards %}
+        <div class="awards-section">
+            {% for tour in mvp_awards %}
+            <div class="award-badge badge-mvp">
+                <span class="badge-icon">🔥</span>
+                <div>
+                    <span class="badge-title">Медаль MVP турнира</span>
+                    <div class="badge-tour">{{ tour }}</div>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% for tour in evp_awards %}
+            <div class="award-badge badge-evp">
+                <span class="badge-icon">⭐</span>
+                <div>
+                    <span class="badge-title">Медаль EVP турнира</span>
+                    <div class="badge-tour">{{ tour }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- СУММАРНАЯ СТАТИСТИКА С AVG ПОКАЗАТЕЛЯМИ -->
+        <div class="stat-box">
+            <div class="stat-item"><span>Всего сыграно карт в лиге</span> <span>{{ total_maps }}</span></div>
+            <div class="stat-item"><span>Среднее количество убийств (AVG Kills / Map)</span> <span style="color: #4cd137 !important;">🎯 {{ avg_kills }}</span></div>
+            <div class="stat-item"><span>Среднее количество смертей (AVG Deaths / Map)</span> <span style="color: #e84118 !important;">💀 {{ avg_deaths }}</span></div>
+            <div class="stat-item" style="margin-top: 10px; padding-top: 15px; border-top: 2px solid #212c3d;">
+                <span>Средний K/D Ratio по картам</span>
+                <span class="kd-highlight">📊 {{ kd }}</span>
+            </div>
+        </div>
+
+        <a href="/" class="back-link">← На главную страницу</a>
+    </div>
+</body>
+</html>

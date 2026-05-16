@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>skwax community | {{ team.name }}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #10151e; color: #eef2f7; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { font-size: 26px; font-weight: 800; text-transform: uppercase; color: #fff; margin-bottom: 5px; }
+        .subtitle { color: #8492a6; font-size: 14px; margin-bottom: 30px; }
+        h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; color: #8492a6; margin-bottom: 15px; margin-top: 30px; display: flex; align-items: center; }
+        h2::before { content: ''; display: inline-block; width: 4px; height: 16px; background: #2d68c4; margin-right: 8px; border-radius: 2px; }
+        .hltv-table { width: 100%; border-collapse: collapse; background: #161f2c; border-radius: 6px; overflow: hidden; border: 1px solid #212c3d; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-bottom: 25px; }
+        .hltv-table th { background: #1b2636; color: #8492a6; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 14px 18px; text-align: left; border-bottom: 1px solid #212c3d; }
+        .hltv-table td { padding: 14px 18px; font-size: 14px; border-bottom: 1px solid #1d293b; color: #dbdee1; }
+        .hltv-table tr:hover { background: #1c2838; }
+        a { color: #2d68c4; text-decoration: none; font-weight: 600; }
+        a:hover { color: #3b7be6; text-decoration: underline; }
+        .back-link { display: inline-block; margin-top: 20px; color: #8492a6; text-transform: uppercase; font-size: 13px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ team.name }}</h1>
+        <div class="subtitle">Профиль команды в рамках skwax community</div>
+
+        <h2>Текущий состав команды</h2>
+        <table class="hltv-table">
+            <thead>
+                <tr>
+                    <th>Никнейм игрока</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr>
+                    <td><strong>{{ player.nickname }}</strong></td>
+                    <td><a href="/player/{{ player.id }}">Посмотреть профиль и К/D</a></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" style="color: #8492a6; font-style: italic;">В данной команде пока нет активных игроков.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>История матчей команды</h2>
+        <table class="hltv-table">
+            <thead>
+                <tr>
+                    <th>Матч</th>
+                    <th>Формат</th>
+                    <th>Результат (Счет)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for match in matches %}
+                <tr>
+                    <td><a href="/match/{{ match.id }}">{{ match.t1_name }} против {{ match.t2_name }}</a></td>
+                    <td><span style="background: #212c3d; padding: 3px 6px; border-radius: 3px; font-size: 11px;">{{ match.match_type }}</span></td>
+                    <td style="font-weight: bold;">{{ match.score }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" style="color: #8492a6; font-style: italic;">Команда ещё не провела ни одной задокументированной игры.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a href="/" class="back-link">← Вернуться на главную</a>
+    </div>
+</body>
+</html>

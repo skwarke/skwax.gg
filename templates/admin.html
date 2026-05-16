@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>skwax community | Панель управления</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #10151e; color: #eef2f7; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1, h2, h3 { color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        h1 { border-bottom: 2px solid #212c3d; padding-bottom: 15px; font-size: 24px; margin-bottom: 30px; color: #ff9e1b; }
+        h2 { font-size: 16px; color: #8492a6; margin-bottom: 15px; margin-top: 30px; display: flex; align-items: center; }
+        h2::before { content: ''; display: inline-block; width: 4px; height: 16px; background: #2d68c4; margin-right: 8px; border-radius: 2px; }
+        
+        .admin-nav { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid #212c3d; padding-bottom: 10px; }
+        .nav-tab { background: #1b2636; border: 1px solid #212c3d; color: #8492a6; padding: 10px 20px; cursor: pointer; font-weight: bold; font-size: 13px; text-transform: uppercase; border-radius: 4px; }
+        .nav-tab.active { background: #2d68c4; color: #fff; border-color: #2d68c4; }
+        
+        .admin-section { display: none; background: #161f2c; padding: 25px; border-radius: 6px; border: 1px solid #212c3d; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .admin-section.active { display: block; }
+        
+        label { display: block; margin-top: 15px; color: #8492a6; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+        input[type="text"], input[type="number"], input[type="password"], select, textarea { width: 100%; padding: 12px; margin-top: 6px; background-color: #0d121a; color: #fff; border: 1px solid #212c3d; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+        textarea { resize: vertical; min-height: 100px; font-family: inherit; }
+        
+        .checkbox-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; background: #0d121a; padding: 15px; border-radius: 4px; border: 1px solid #212c3d; margin-top: 6px; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+        .checkbox-item input { width: auto; margin: 0; }
+        
+        .map-generation-container { background: #0d121a; padding: 20px; border-radius: 4px; border: 1px solid #212c3d; margin-top: 15px; }
+        .map-card-block { background: #161f2c; border: 1px solid #212c3d; padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+        .map-title-row { font-size: 16px; font-weight: bold; color: #ff9e1b; margin-bottom: 15px; border-bottom: 1px solid #212c3d; padding-bottom: 5px; }
+        
+        .team-grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .team-column-block { background: #0d121a; padding: 15px; border-radius: 4px; border: 1px solid #212c3d; }
+        .team-column-title { font-weight: bold; color: #2d68c4; margin-bottom: 10px; text-transform: uppercase; font-size: 13px; }
+        
+        .player-row-input { display: flex; align-items: center; justify-content: space-between; background: #161f2c; padding: 8px 12px; margin-bottom: 6px; border-radius: 4px; border: 1px solid #212c3d; }
+        .player-row-input span { font-weight: bold; font-size: 14px; }
+        .player-row-input div { display: flex; gap: 10px; align-items: center; }
+        .player-row-input input { width: 80px; padding: 6px; background: #0d121a; color: #fff; border: 1px solid #212c3d; border-radius: 4px; text-align: center; margin: 0; }
+        
+        button { margin-top: 25px; background: #2d68c4; color: #fff; padding: 14px; width: 100%; border: none; font-weight: 700; border-radius: 4px; cursor: pointer; text-transform: uppercase; font-size: 14px; }
+        button:hover { background: #3b7be6; }
+        .delete-btn { background: #ae2a2a; margin-top: 15px; }
+        .delete-btn:hover { background: #c83232; }
+        
+        .footer-links { margin-top: 30px; padding-top: 20px; border-top: 1px solid #212c3d; }
+        .footer-links a { color: #8492a6; text-decoration: none; font-size: 14px; font-weight: 600; margin-right: 25px; }
+        .logout-link { color: #ae2a2a !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if not logged_in %}
+            <h1>Вход в panel управления skwax community</h1>
+            <form action="/admin" method="POST">
+                <input type="hidden" name="action" value="login">
+                <label>Введите секретный код доступа:</label>
+                <input type="password" name="password" required placeholder="••••••••">
+                <button type="submit">Войти в панель</button>
+            </form>
+            <div class="footer-links"><a href="/">← Назад на главную</a></div>
+        {% else %}
+            <h1>Панель управления skwax community</h1>
+            
+            <div class="admin-nav">
+                <div class="nav-tab active" onclick="switchTab('tab-matches')">Управление матчами</div>
+                <div class="nav-tab" onclick="switchTab('tab-tournaments')">Турниры и Награды</div>
+                <div class="nav-tab" onclick="switchTab('tab-community')">Сообщество и Новости</div>
+            </div>
+
+            <!-- ВКЛАДКА 1: УПРАВЛЕНИЕ МАТЧАМИ -->
+            <div id="tab-matches" class="admin-section active">
+                <h2>1. Запланировать предстоящий матч (Анонс в турнир)</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="add_future_match">
+                    
+                    <label>Выберите турнир:</label>
+                    <select name="tournament_id" required>
+                        {% for tour in tournaments %} <option value="{{ tour.id }}">{{ tour.name }}</option> {% endfor %}
+                    </select>
+
+                    <label>Стадия матча:</label>
+                    <input type="text" name="stage" placeholder="Например: 1/2 финала, Групповой этап" required>
+
+                    <label>Команда 1:</label>
+                    <select name="team1" required>
+                        {% for team in teams %} <option value="{{ team.id }}">{{ team.name }}</option> {% endfor %}
+                    </select>
+
+                    <label>Команда 2:</label>
+                    <select name="team2" required>
+                        {% for team in teams %} <option value="{{ team.id }}">{{ team.name }}</option> {% endfor %}
+                    </select>
+
+                    <label>Формат встречи:</label>
+                    <select name="match_type">
+                        <option value="BO1">BO1</option>
+                        <option value="BO3">BO3</option>
+                        <option value="BO5">BO5</option>
+                    </select>
+
+                    <button type="submit" style="background:#ff9e1b; color:#000;">Опубликовать анонс</button>
+                </form>
+
+                <h2>2. Ручное удаление анонса матча</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="delete_future_match">
+                    <label>Выберите активный анонс для удаления:</label>
+                    <select name="future_match_id" required>
+                        {% for f_match in active_futures %}
+                        <option value="{{ f_match.id }}">{{ f_match.tour_name }} | {{ f_match.stage }} | {{ f_match.t1_name }} vs {{ f_match.t2_name }}</option>
+                        {% else %}
+                        <option value="">-- Нет активных анонсов --</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="delete-btn">Удалить анонс матча</button>
+                </form>
+
+                <h2>3. Внести результаты сыгранной серии встреч</h2>
+                <form action="/admin" method="POST" id="complexMatchForm" onsubmit="return compileAndSubmitMatch(event)">
+                    <input type="hidden" name="action" value="add_match_complex">
+                    <input type="hidden" name="maps_json_data" id="maps_json_data">
+
+                    <label>В каком турнире проходил матч:</label>
+                    <select name="tournament_id" required>
+                        {% for tour in tournaments %} <option value="{{ tour.id }}">{{ tour.name }}</option> {% endfor %}
+                    </select>
+
+                    <label>Стадия турнира:</label>
+                    <select name="stage">
+                        <option value="1/4 финала">1/4 финала</option>
+                        <option value="1/2 финала">1/2 финала</option>
+                        <option value="Матч за 3-е место">Матч за 3-е место</option>
+                        <option value="Финал">Финал</option>
+                        <option value="Товарищеский матч">Товарищеский матч</option>
+                    </select>
+
+                    <label>Команда 1 (Левая сторона):</label>
+                    <select name="team1" id="match_team1" onchange="loadPlayersForStats()" required>
+                        <option value="">-- Выберите команду --</option>
+                        {% for team in teams %} <option value="{{ team.id }}">{{ team.name }}</option> {% endfor %}
+                    </select>
+
+                    <label>Команда 2 (Правая сторона):</label>
+                    <select name="team2" id="match_team2" onchange="loadPlayersForStats()" required>
+                        <option value="">-- Выберите команду --</option>
+                        {% for team in teams %} <option value="{{ team.id }}">{{ team.name }}</option> {% endfor %}
+                    </select>
+
+                    <label>Формат серии встреч:</label>
+                    <select name="match_type" id="series_format" onchange="updateScoreOptions()">
+                        <option value="BO1">BO1 (Best of 1)</option>
+                        <option value="BO3">BO3 (Best of 3)</option>
+                        <option value="BO5">BO5 (Best of 5)</option>
+                    </select>
+
+                    <label>Итоговый счет серии по картам (Левая : Правая):</label>
+                    <div style="display:flex; gap:15px; margin-top:6px;">
+                        <select name="score_t1" id="score_t1" onchange="generateMapForms()" style="margin:0; width:50%;"></select>
+                        <select name="score_t2" id="score_t2" onchange="generateMapForms()" style="margin:0; width:50%;"></select>
+                    </div>
+
+                    <label>Победитель всей серии встреч:</label>
+                    <select name="winner_series" id="winner_series" required></select>
+
+                    <div id="mapsContainer" class="map-generation-container" style="display:none;">
+                        <h3 style="font-size:14px; margin-bottom:15px; color:#ff9e1b;">Сыгранные карты и статистика участников поочередно:</h3>
+                        <div id="generatedMapsList"></div>
+                    </div>
+
+                    <button type="submit">Сохранить результаты матча</button>
+                </form>
+            </div>
+
+            <!-- ВКЛАДКА 2: ТУРНИРЫ И НАГРАДЫ -->
+            <div id="tab-tournaments" class="admin-section">
+                <h2>Создать новый турнир / Лигу</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="add_tournament">
+                    <label>Название турнира:</label>
+                    <input type="text" name="tour_name" placeholder="Например: Зимний Сезон skwax 2026" required>
+                    
+                    <label>Количество участвующих команд:</label>
+                    <input type="number" name="team_count" value="4" min="2" required>
+                    
+                    <label>Выберите команды для участия в этом сезоне:</label>
+                    <div class="checkbox-container">
+                        {% for team in teams %}
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="teams" value="{{ team.id }}">
+                            <span>{{ team.name }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit">Создать турнирный сезон</button>
+                </form>
+
+                <h2>Вручить награды и завершить сезон</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="close_tournament">
+                    <label>Выберите активный турнир:</label>
+                    <select name="tournament_id" required>
+                        {% for tour in tournaments if tour.status == "Активен" %}
+                        <option value="{{ tour.id }}">{{ tour.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Выбрать победителя турнира (Организация):</label>
+                    <select name="winner_team_name" required>
+                        {% for team in teams %}
+                        <option value="{{ team.name }}">{{ team.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Выбрать лучшего игрока турнира (MVP):</label>
+                    <select name="mvp_player_id" required>
+                        {% for player in players %}
+                        <option value="{{ player.id }}">{{ player.nickname }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Выбрать исключительно ценного игрока (EVP):</label>
+                    <select name="evp_player_id" required>
+                        {% for player in players %}
+                        <option value="{{ player.id }}">{{ player.nickname }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit" style="background:#ff9e1b; color:#000;">Закрыть сезон и вручить медали</button>
+                </form>
+            </div>
+
+            <!-- ВКЛАДКА 3: СООБЩЕСТВО И НОВОСТИ -->
+            <div id="tab-community" class="admin-section">
+                <h2>Опубликовать новость / Статью (HLTV Style)</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="add_news">
+                    <label>Краткий заголовок новости:</label>
+                    <input type="text" name="news_title" placeholder="Например: Анонсирован новый состав skwax community" required>
+                    <label>Полный текст статьи:</label>
+                    <textarea name="news_content" placeholder="Напишите здесь все подробности..." required></textarea>
+                    <button type="submit" style="background:#2d68c4;">Опубликовать новость</button>
+                </form>
+
+                <h2>Добавить новую организацию (Команду)</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="add_team">
+                    <label>Название новой команды:</label>
+                    <input type="text" name="team_name" placeholder="Например: NAVI" required>
+                    <button type="submit">Добавить команду</button>
+                </form>
+
+                <h2>Регистрация новичка в систему</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="add_player">
+                    <label>Никнейм игрока:</label>
+                    <input type="text" name="nickname" placeholder="Например: b1t" required>
+                    <label>Стартовый коллектив:</label>
+                    <select name="team_id">
+                        <option value="None">Без команды (Свободный агент)</option>
+                        {% for team in teams %} <option value="{{ team.id }}">{{ team.name }}</option> {% endfor %}
+                    </select>
+                    <button type="submit">Внести игрока</button>
+                </form>
+
+                <h2>Окно трансферов сообщества</h2>
+                <form action="/admin" method="POST">
+                    <input type="hidden" name="action" value="transfer_player">
+                    <label>Выберите действующего игрока:</label>
+                    <select name="player_id">
+                        {% for player in players %} <option value="{{ player.id }}">{{ player.nickname }}</option> {% endfor %}
+                    </select>
+                    <label>Перевести в коллектив:</label>
+                    <select name="team_id">
+                        <option value="None">Сделать свободным агентом</option>
+                        {% for team in teams %} <option value="{{ team.id }}">{{ team.name }}</option> {% endfor %}
+                    </select>
+                    <button type="submit" style="background:#ff9e1b; color:#000;">Подписать трансфер</button>
+                </form>
+            </div>
+
+            <div class="footer-links">
+                <a href="/">На главную страницу сайта</a>
+                <a href="/logout" class="logout-link">Выйти из сессии</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        let allPlayersData = [];
+        const mapPool = ["Mirage", "Dust 2", "Nuke", "Inferno", "Ancient", "Anubis", "Overpass"];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function updateScoreOptions() {
+            const fmt = document.getElementById('series_format').value;
+            const s1 = document.getElementById('score_t1');
+            const s2 = document.getElementById('score_t2');
+            
+            let options = [];
+            if (fmt === "BO1") options = [0, 1];
+            else if (fmt === "BO3") options = [0, 1, 2];
+            else if (fmt === "BO5") options = [0, 1, 2, 3];
+            
+            s1.innerHTML = "";
+            s2.innerHTML = "";
+            
+            options.forEach(v => s1.innerHTML += `<option value="${v}">${v}</option>`);
+            options.forEach(v => s2.innerHTML += `<option value="${v}">${v}</option>`);
+            
+            s1.value = options[options.length - 1];
+            s2.value = options[0];
+            
+            generateMapForms();
+        }
+
+        function autoCalculateWinner() {
+            const t1_id = document.getElementById('match_team1').value;
+            const t1_name = document.getElementById('match_team1').options[document.getElementById('match_team1').selectedIndex]?.text;
+            const t2_id = document.getElementById('match_team2').value;
+            const t2_name = document.getElementById('match_team2').options[document.getElementById('match_team2').selectedIndex]?.text;
+            
+            const s1 = parseInt(document.getElementById('score_t1').value || 0);
+            const s2 = parseInt(document.getElementById('score_t2').value || 0);
+            const wSelect = document.getElementById('winner_series');
+            
+            wSelect.innerHTML = "";
+            if(!t1_id || !t2_id) {
+                wSelect.innerHTML = '<option value="">-- Сначала выберите команды --</option>';
+                return;
+            }
+            
+            if (s1 > s2) {
+                wSelect.innerHTML = `<option value="${t1_id}">${t1_name}</option>`;
+            } else {
+                wSelect.innerHTML = `<option value="${t2_id}">${t2_name}</option>`;
+            }
+        }
+
+        function loadPlayersForStats() {
+            const t1 = document.getElementById('match_team1').value;
+            const t2 = document.getElementById('match_team2').value;
+            if(!t1 || !t2) return;
+            
+            fetch(`/api/get_team_players/${t1}/${t2}`)
+                .then(r => r.json())
+                .then(data => {
+                    allPlayersData = data;
+                    updateScoreOptions();
+                });
+        }
+
+        function generateMapForms() {
+            autoCalculateWinner();
+            const t1_id = document.getElementById('match_team1').value;
+            const t2_id = document.getElementById('match_team2').value;
+            if(!t1_id || !t2_id) return;
+
+            const t1_name = document.getElementById('match_team1').options[document.getElementById('match_team1').selectedIndex].text;
+            const t2_name = document.getElementById('match_team2').options[document.getElementById('match_team2').selectedIndex].text;
+
+            const s1 = parseInt(document.getElementById('score_t1').value || 0);
+            const s2 = parseInt(document.getElementById('score_t2').value || 0);
+            const totalMapsToPlay = s1 + s2;
+
+            const container = document.getElementById('mapsContainer');
+            const list = document.getElementById('generatedMapsList');
+            
+            list.innerHTML = "";
+            if(totalMapsToPlay === 0) {
+                container.style.display = "none";
+                return;
+            }
+            container.style.display = "block";
+
+            for(let i = 1; i <= totalMapsToPlay; i++) {
+                let mapOptions = mapPool.map(m => `<option value="${m}">${m}</option>`).join('');
+                
+                let t1_players_html = allPlayersData.filter(p => p.team_id == t1_id).map(p => `
+                    <div class="player-row-input">
+                        <span>${p.nickname}</span>
+                        <div>
+                            <input type="number" class="stat-input-field" data-map="${i}" data-pid="${p.id}" data-type="k" placeholder="K" min="0" value="0" required>
+                            <input type="number" class="stat-input-field" data-map="${i}" data-pid="${p.id}" data-type="d" placeholder="D" min="0" value="0" required>
+                        </div>
+                    </div>
+                `).join('');
+
+                let t2_players_html = allPlayersData.filter(p => p.team_id == t2_id).map(p => `
+                    <div class="player-row-input">
+                        <span>${p.nickname}</span>
+                        <div>
+                            <input type="number" class="stat-input-field" data-map="${i}" data-pid="${p.id}" data-type="k" placeholder="K" min="0" value="0" required>
+                            <input type="number" class="stat-input-field" data-map="${i}" data-pid="${p.id}" data-type="d" placeholder="D" min="0" value="0" required>
+                        </div>
+                    </div>
+                `).join('');
+
+                let block = `
+                    <div class="map-card-block" data-map-index="${i}">
+                        <div class="map-title-row">Порядковая карта №${i} серии встреч</div>
+                        
+                        <label>Выберите сыгранную карту:</label>
+                        <select class="map-selector" data-map="${i}">${mapOptions}</select>
+                        
+                        <div style="display:flex; gap:15px; margin-top:12px;">
+                            <div style="width:50%;">
+                                <label>Раунды команды [${t1_name}]:</label>
+                                <input type="number" class="map-score-t1" data-map="${i}" value="0" min="0" required>
+                            </div>
+                            <div style="width:50%;">
+                                <label>Раунды команды [${t2_name}]:</label>
+                                <input type="number" class="map-score-t2" data-map="${i}" value="0" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="team-grid-layout" style="margin-top:20px;">
+                            <div class="team-column-block">
+                                <div class="team-column-title">Статистика [${t1_name}]</div>
+                                ${t1_players_html || '<span style="color:#8492a6; font-style:italic;">Нет игроков в составе</span>'}
+                            </div>
+                            <div class="team-column-block">
+                                <div class="team-column-title">Статистика [${t2_name}]</div>
+                                ${t2_players_html || '<span style="color:#8492a6; font-style:italic;">Нет игроков в составе</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                list.innerHTML += block;
+            }
+        }
+
+        function compileAndSubmitMatch(e) {
+            const t1_id = document.getElementById('match_team1').value;
+            const t2_id = document.getElementById('match_team2').value;
+            if(!t1_id || !t2_id || t1_id === t2_id) {
+                alert("Выберите две разные противостоящие команды!");
+                e.preventDefault();
+                return false;
+            }
+
+            const s1 = parseInt(document.getElementById('score_t1').value || 0);
+            const s2 = parseInt(document.getElementById('score_t2').value || 0);
+            const totalMaps = s1 + s2;
+            
+            let mapsArr = [];
+
+            for(let i = 1; i <= totalMaps; i++) {
+                const mapSelectNode = document.querySelector(`.map-selector[data-map="${i}"]`);
+                if(!mapSelectNode) continue;
+
+                const mapName = mapSelectNode.value;
+                const m_s1 = parseInt(document.querySelector(`.map-score-t1[data-map="${i}"]`).value || 0);
+                const m_s2 = parseInt(document.querySelector(`.map-score-t2[data-map="${i}"]`).value || 0);
+                
+                let win_id = m_s1 > m_s2 ? t1_id : t2_id;
+                let playerStats = {};
+
+                document.querySelectorAll(`.stat-input-field[data-map="${i}"]`).forEach(input => {
+                    const pid = input.dataset.pid;
+                    const type = input.dataset.type;
+                    const val = parseInt(input.value || 0);
+                    
+                    if(pid && pid !== "undefined") {
+                        if(!playerStats[pid]) playerStats[pid] = {k: 0, d: 0};
+                        playerStats[pid][type] = val;
+                    }
+                });
+
+                mapsArr.push({
+                    map_name: mapName,
+                    t1_score: m_s1,
+                    t2_score: m_s2,
+                    winner_id: win_id,
+                    player_stats: playerStats
+                });
+            }
+
+            document.getElementById('maps_json_data').value = JSON.stringify(mapsArr);
+            return true;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Инициализация при первой загрузке страницы
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>skwax community | Комната матча</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #10151e; color: #eef2f7; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .match-header { background: #161f2c; padding: 30px; border-radius: 6px; border: 1px solid #212c3d; text-align: center; margin-bottom: 30px; }
+        .tournament-tag { color: #2d68c4; font-weight: bold; text-transform: uppercase; font-size: 13px; margin-bottom: 10px; }
+        .vs-title { font-size: 32px; font-weight: 800; margin: 15px 0; }
+        .score-big { font-size: 42px; color: #ff9e1b; font-weight: 800; letter-spacing: 2px; }
+        .stage-badge { background: #212c3d; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        
+        .map-section { background: #161f2c; border: 1px solid #212c3d; border-radius: 6px; margin-bottom: 40px; padding: 20px; }
+        .map-header { font-size: 18px; font-weight: bold; border-bottom: 1px solid #212c3d; padding-bottom: 10px; margin-bottom: 20px; color: #ff9e1b; display: flex; justify-content: space-between; }
+        
+        .tables-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .hltv-table { width: 100%; border-collapse: collapse; background: #0d121a; border-radius: 4px; overflow: hidden; border: 1px solid #212c3d; }
+        .hltv-table th { background: #1b2636; color: #8492a6; font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 10px 15px; text-align: left; }
+        .hltv-table td { padding: 10px 15px; font-size: 13px; border-bottom: 1px solid #1d293b; }
+        
+        a { color: #ff9e1b; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="match-header">
+            <div class="tournament-tag">Турнир: {{ match.tournament_name }} <span class="stage-badge">{{ match.stage }}</span></div>
+            <div class="vs-title">{{ match.t1_name }} vs {{ match.t2_name }}</div>
+            <div class="score-big">{{ match.score }}</div>
+            <p style="margin-top:15px; color:#8492a6;">Формат серии встреч: <strong>{{ match.match_type }}</strong></p>
+            <p>Победитель серии: <span style="color:#4cd137; font-weight:bold;">{{ match.w_name }}</span></p>
+        </div>
+
+        <h2 style="text-transform:uppercase; font-size:16px; color:#8492a6; margin-bottom:15px;">Хронология и статистика по картам</h2>
+        
+        {% for m in maps %}
+        <div class="map-section">
+            <div class="map-header">
+                <span>Карта {{ loop.index }}: {{ m.map_name }}</span>
+                <span>Счет: {{ m.team1_score }} : {{ m.team2_score }}</span>
+            </div>
+            
+            <div class="tables-container">
+                <div>
+                    <table class="hltv-table">
+                        <thead><tr><th colspan="4">{{ match.t1_name }}</th></tr><tr><th>Игрок</th><th>K</th><th>D</th><th>K/D</th></tr></thead>
+                        <tbody>
+                            {% for p in m.t1_players %}
+                            <tr><td>{{ p.nickname }}</td><td style="color:#4cd137;">{{ p.kills }}</td><td style="color:#e84118;">{{ p.deaths }}</td><td style="font-weight:bold;">{{ p.kd }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <table class="hltv-table">
+                        <thead><tr><th colspan="4">{{ match.t2_name }}</th></tr><tr><th>Игрок</th><th>K</th><th>D</th><th>K/D</th></tr></thead>
+                        <tbody>
+                            {% for p in m.t2_players %}
+                            <tr><td>{{ p.nickname }}</td><td style="color:#4cd137;">{{ p.kills }}</td><td style="color:#e84118;">{{ p.deaths }}</td><td style="font-weight:bold;">{{ p.kd }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <a href="/tournament/{{ match.tournament_id }}">← Вернуться к сетке турнира</a>
+    </div>
+</body>
+</html>

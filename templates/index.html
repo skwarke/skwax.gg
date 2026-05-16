@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>skwax community | Главная</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #10151e; color: #eef2f7; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #212c3d; padding-bottom: 15px; margin-bottom: 30px; }
+        h1 { font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #fff; margin: 0; }
+        h1 span { color: #2d68c4; }
+        h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; color: #8492a6; margin-bottom: 15px; margin-top: 30px; display: flex; align-items: center; }
+        h2::before { content: ''; display: inline-block; width: 4px; height: 16px; background: #2d68c4; margin-right: 8px; border-radius: 2px; }
+        
+        /* Стили для ленты новостей */
+        .news-section { background: #161f2c; border: 1px solid #212c3d; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-bottom: 30px; }
+        .news-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #1d293b; transition: background 0.15s; }
+        .news-row:last-child { border-bottom: none; }
+        .news-row:hover { background: #1c2838; }
+        .news-title-link { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+        .news-title-link:hover { color: #2d68c4; }
+        .news-date { color: #8492a6; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+        .hltv-table { width: 100%; border-collapse: collapse; background: #161f2c; border-radius: 6px; overflow: hidden; border: 1px solid #212c3d; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-bottom: 30px; }
+        .hltv-table th { background: #1b2636; color: #8492a6; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 14px 18px; text-align: left; border-bottom: 1px solid #212c3d; }
+        .hltv-table td { padding: 14px 18px; font-size: 14px; border-bottom: 1px solid #1d293b; color: #dbdee1; }
+        .hltv-table tr:last-child td { border-bottom: none; }
+        .hltv-table tr:hover { background: #1c2838; }
+        .hltv-table td a { color: #fff; text-decoration: none; font-weight: 600; transition: color 0.15s; }
+        .hltv-table td a:hover { color: #2d68c4; }
+        
+        .match-link { display: block; color: #2d68c4 !important; font-weight: 700 !important; }
+        .match-link:hover { color: #3b7be6 !important; text-decoration: underline; }
+        .btn-admin { background: #1b2636; border: 1px solid #212c3d; color: #8492a6; padding: 10px 20px; text-decoration: none; font-weight: bold; font-size: 13px; text-transform: uppercase; border-radius: 4px; transition: all 0.2s; }
+        .btn-admin:hover { background: #2d68c4; color: #fff; border-color: #2d68c4; }
+        .place-col { width: 60px; font-weight: 700; color: #8492a6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>skwax<span>community</span></h1>
+            <a href="/admin" class="btn-admin">Панель управления</a>
+        </div>
+        
+        <h2>🔥 Новости сообщества</h2>
+        <div class="news-section">
+            {% for news in news_list %}
+            <div class="news-row">
+                <a href="/news/{{ news.id }}" class="news-title-link">{{ news.title }}</a>
+                <span class="news-date">{{ news.created_at }}</span>
+            </div>
+            {% else %}
+            <div class="news-row" style="color: #8492a6; font-style: italic; justify-content: center;">
+                Лента новостей пока пуста.
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2>Зарегистрированные турниры (Кубки серий)</h2>
+        <table class="hltv-table">
+            <thead>
+                <tr>
+                    <th class="place-col">№</th>
+                    <th>Название проводимого сезона</th>
+                    <th>Команд по сетке</th>
+                    <th>Текущий статус турнира</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tour in tournaments %}
+                <tr>
+                    <td class="place-col">{{ loop.index }}</td>
+                    <td><a href="/tournament/{{ tour.id }}" style="color:#2d68c4;">{{ tour.name }}</a></td>
+                    <td><strong>{{ tour.team_count }} команды</strong></td>
+                    <td>
+                        <span style="background: #212c3d; padding: 3px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; color: {% if tour.status == 'Активен' %}#4cd137{% else %}#ff9e1b{% endif %};">
+                            {{ tour.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>Зарегистрированные команды сообщества</h2>
+        <table class="hltv-table">
+            <thead>
+                <tr>
+                    <th class="place-col">№</th>
+                    <th>Название команды</th>
+                    <th>Всего сыграно матчей</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in teams %}
+                <tr>
+                    <td class="place-col">{{ loop.index }}</td>
+                    <td><a href="/team/{{ team.id }}">{{ team.name }}</a></td>
+                    <td>{{ team.matches_count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
